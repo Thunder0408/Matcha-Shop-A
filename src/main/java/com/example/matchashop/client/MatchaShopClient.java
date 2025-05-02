@@ -153,6 +153,7 @@ public class MatchaShopClient {
     // ===== Utility Methods =====
     
     private static String sendGetRequest(String requestUrl) throws IOException {
+        @SuppressWarnings("deprecation")
         URL url = new URL(requestUrl);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         
@@ -168,6 +169,7 @@ public class MatchaShopClient {
     }
     
     private static String sendPostRequest(String requestUrl, String jsonData) throws IOException {
+        @SuppressWarnings("deprecation")
         URL url = new URL(requestUrl);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         
