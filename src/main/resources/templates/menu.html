@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laybit - Menu</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="logo">Laybit</div>
+        <div class="cart-icon" onclick="location.href='/cart'">
+            <span class="material-icons">shopping_cart</span>
+            <span class="count" id="cart-count">0</span>
+        </div>
+    </header>
+    
+    <main>
+        <h1 class="page-title">MENU</h1>
+        
+        <!-- หมวดหมู่สินค้า -->
+        <div class="filter-section">
+            <a th:href="@{/menu}" class="filter-button" th:classappend="${selectedCategory == null ? 'active' : ''}">ทั้งหมด</a>
+            <a th:each="category : ${categories}" 
+               th:href="@{'/menu/category/' + ${category}}" 
+               th:text="${category}"
+               class="filter-button"
+               th:classappend="${category == selectedCategory ? 'active' : ''}">หมวดหมู่</a>
+        </div>
+        
+        <!-- รายการสินค้า -->
+        <div class="product-grid">
+            <div th:each="product : ${products}" class="product-card">
+                <img 
+                    th:src="${product.image != null ? product.image : '/images/placeholder.jpg'}" 
+                    th:alt="${product.name}"
+                    class="product-image"
+                />
+                <div class="product-info">
+                    <h2 class="product-title" th:text="${product.name}">ชื่อสินค้า</h2>
+                    <p class="product-description" th:text="${product.description}">คำอธิบายสินค้า</p>
+                    <p class="product-price" th:text="${product.price} + ' บาท'">ราคา</p>
+                    
+                    <div class="quantity-control">
+                        <button class="quantity-button decrease" th:onclick="'decreaseQuantity(' + ${product.id} + ')'">
+                            <span class="material-icons">remove</span>
+                        </button>
+                        <span class="quantity" th:id="'quantity-' + ${product.id}">0</span>
+                        <button class="quantity-button increase" th:onclick="'increaseQuantity(' + ${product.id} + ')'">
+                            <span class="material-icons">add</span>
+                        </button>
+                    </div>
+                    
+                    <button 
+                        class="primary-button add-to-cart" 
+                        th:attr="data-id=${product.id}, data-name=${product.name}, data-price=${product.price}"
+                        th:onclick="'addToCart(' + ${product.id} + ')'"
+                        style="display: none;">
+                        เพิ่มลงตะกร้า
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/cart.js}"></script>
+    <script>
+        // สคริปต์สำหรับจัดการการเลือกสินค้า
+        document.addEventListener('DOMContentLoaded', function() {
+            // โหลดตะกร้าสินค้าจาก localStorage
+            updateCartCount();
+        });
+        
+        function increaseQuantity(productId) {
+            const quantityElement = document.getElementById('quantity-' + productId);
+            let quantity = parseInt(quantityElement.textContent);
+            quantity++;
+            quantityElement.textContent = quantity;
+            
+            // แสดงหรือซ่อนปุ่ม "เพิ่มลงตะกร้า"
+            const addButton = document.querySelector(`.add-to-cart[data-id="${productId}"]`);
+            if (quantity > 0) {
+                addButton.style.display = 'block';
+            } else {
+                addButton.style.display = 'none';
+            }
+        }
+        
+        function decreaseQuantity(productId) {
+            const quantityElement = document.getElementById('quantity-' + productId);
+            let quantity = parseInt(quantityElement.textContent);
+            if (quantity > 0) {
+                quantity--;
+                quantityElement.textContent = quantity;
+            }
+            
+            // แสดงหรือซ่อนปุ่ม "เพิ่มลงตะกร้า"
+            const addButton = document.querySelector(`.add-to-cart[data-id="${productId}"]`);
+            if (quantity > 0) {
+                addButton.style.display = 'block';
+            } else {
+                addButton.style.display = 'none';
+            }
+        }
+        
+        function addToCart(productId) {
+            const button = document.querySelector(`.add-to-cart[data-id="${productId}"]`);
+            const name = button.getAttribute('data-name');
+            const price = parseFloat(button.getAttribute('data-price'));
+            const quantity = parseInt(document.getElementById('quantity-' + productId).textContent);
+            
+            if (quantity > 0) {
+                // ดึงตะกร้าสินค้าจาก localStorage
+                let cart = JSON.parse(localStorage.getItem('cart')) || [];
+                
+                // ตรวจสอบว่ามีสินค้านี้ในตะกร้าแล้วหรือไม่
+                const existingItem = cart.find(item => item.id === productId);
+                
+                if (existingItem) {
+                    // ถ้ามีแล้ว ให้เพิ่มจำนวน
+                    existingItem.quantity += quantity;
+                } else {
+                    // ถ้ายังไม่มี ให้เพิ่มรายการใหม่
+                    cart.push({
+                        id: productId,
+                        name: name,
+                        price: price,
+                        quantity: quantity
+                    });
+                }
+                
+                // บันทึกลง localStorage
+                localStorage.setItem('cart', JSON.stringify(cart));
+                
+                // รีเซ็ตจำนวน
+                document.getElementById('quantity-' + productId).textContent = '0';
+                button.style.display = 'none';
+                
+                // อัปเดตจำนวนในตะกร้า
+                updateCartCount();
+                
+                // แจ้งเตือนผู้ใช้
+                alert('เพิ่ม ' + name + ' จำนวน ' + quantity + ' ชิ้น ลงในตะกร้าแล้ว');
+            }
+        }
+        
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+    </script>
+</body>
+</html>

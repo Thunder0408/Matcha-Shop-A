@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laybit - Order Confirmation</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="logo">Laybit</div>
+        <div class="cart-icon" onclick="location.href='/cart'">
+            <span class="material-icons">shopping_cart</span>
+            <span class="count" id="cart-count">0</span>
+        </div>
+    </header>
+    
+    <main>
+        <div class="confirmation-container">
+            <div class="confirmation-icon">
+                <span class="material-icons">check</span>
+            </div>
+            <h1 class="confirmation-text">Payment completed</h1>
+            <p class="confirmation-subtext">Thank You</p>
+            
+            <div th:if="${order}" class="order-details" style="margin-bottom: 2rem; text-align: left; max-width: 500px; margin-left: auto; margin-right: auto;">
+                <h2 style="margin-bottom: 1rem;">รายละเอียดคำสั่งซื้อ #<span th:text="${order.id}">1001</span></h2>
+                
+                <p><strong>ชื่อลูกค้า:</strong> <span th:text="${order.customerName}">ชื่อลูกค้า</span></p>
+                <p><strong>อีเมล:</strong> <span th:text="${order.customerEmail}">อีเมลลูกค้า</span></p>
+                <p><strong>วันที่สั่ง:</strong> <span th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">01/01/2023 12:00</span></p>
+                <p><strong>สถานะ:</strong> <span th:text="${order.status}">PENDING</span></p>
+                
+                <h3 style="margin-top: 1rem; margin-bottom: 0.5rem;">รายการสินค้า</h3>
+                <div th:each="item : ${order.orderDetails}" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <div th:text="${item.product.name} + ' x ' + ${item.quantity}">สินค้า x 1</div>
+                    <div th:text="${item.price * item.quantity} + ' บาท'">100 บาท</div>
+                </div>
+                
+                <div style="margin-top: 1rem; font-weight: bold; display: flex; justify-content: space-between;">
+                    <div>ยอดรวมทั้งสิ้น:</div>
+                    <div th:text="${order.totalAmount} + ' บาท'">100 บาท</div>
+                </div>
+            </div>
+            
+            <a href="/" class="back-button">Back to Home</a>
+        </div>
+    </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // เคลียร์ตะกร้าสินค้าหลังจากสั่งซื้อสำเร็จ
+            localStorage.removeItem('cart');
+            document.getElementById('cart-count').textContent = '0';
+        });
+    </script>
+</body>
+</html>
