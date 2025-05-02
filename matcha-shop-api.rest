@@ -1,0 +1,116 @@
+###############################################################################
+# Matcha Shop API Tests
+# ไฟล์นี้ใช้สำหรับทดสอบ REST API ของระบบ Matcha Shop
+# สามารถใช้ Extension "REST Client" ใน VS Code เพื่อส่ง request
+###############################################################################
+
+@baseUrl = http://localhost:8081/api
+
+###############################################################################
+# Product API
+###############################################################################
+
+### ดึงข้อมูลสินค้าทั้งหมด (แบบ 1)
+GET {{baseUrl}}/products
+
+### ดึงข้อมูลสินค้าตาม ID (แบบ 1)
+GET {{baseUrl}}/products/4
+
+### ค้นหาสินค้าตามหมวดหมู่ (แบบ 1)
+GET {{baseUrl}}/products/category/นม
+
+### ค้นหาสินค้าตามชื่อ (แบบ 3)
+GET {{baseUrl}}/products/search?name=มัทฉะ
+
+### ค้นหาสินค้าตามช่วงราคา (แบบ 3)
+GET {{baseUrl}}/products/price-range?minPrice=100&maxPrice=500
+
+### สร้างสินค้าใหม่ (แบบ 2)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "มัทฉะชาเขียวพรีเมียม",
+  "description": "มัทฉะชาเขียวพรีเมียมนำเข้าจากญี่ปุ่น",
+  "price": 450.00,
+  "stockQuantity": 50,
+  "category": "พรีเมียม",
+  "popularityScore": 80
+}
+
+### อัปเดตข้อมูลสินค้า (แบบ 4)
+PUT {{baseUrl}}/products/1
+Content-Type: application/json
+
+{
+  "name": "มัทฉะพรีเมียมเกรดอัพเดต",
+  "description": "มัทฉะคุณภาพสูงจากเกียวโต ประเทศญี่ปุ่น สดใหม่",
+  "price": 480.00,
+  "stockQuantity": 45,
+  "category": "พรีเมียม",
+  "popularityScore": 100
+}
+
+### ลบสินค้า
+DELETE {{baseUrl}}/products/9
+
+###############################################################################
+# Order API
+###############################################################################
+
+### ดึงข้อมูลคำสั่งซื้อทั้งหมด (แบบ 1)
+GET {{baseUrl}}/orders
+
+### ดึงข้อมูลคำสั่งซื้อตาม ID (แบบ 1)
+GET {{baseUrl}}/orders/1
+
+### ดึงข้อมูลคำสั่งซื้อตามสถานะ (แบบ 3)
+GET {{baseUrl}}/orders/status/PENDING
+
+### สร้างคำสั่งซื้อใหม่
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "คุณสมชาย ใจเอ",
+  "customerEmail": "somchai@example.com",
+  "orderDetails": [
+    {
+      "product": {"id": 1},
+      "quantity": 2,
+      "price": 450.00
+    },
+    {
+      "product": {"id": 3},
+      "quantity": 1,
+      "price": 65.00
+    }
+  ]
+}
+
+### อัปเดตสถานะคำสั่งซื้อ
+PATCH {{baseUrl}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "PROCESSING"
+}
+
+### ยกเลิกคำสั่งซื้อ
+POST {{baseUrl}}/orders/1/cancel
+
+### ดึงข้อมูลสินค้าที่ถูกสั่งซื้อมากที่สุด
+GET {{baseUrl}}/orders/most-ordered
+
+###############################################################################
+# Recommendation API
+###############################################################################
+
+### ดึงข้อมูลสินค้าขายดี
+GET {{baseUrl}}/recommendations/top-selling?limit=3
+
+### ดึงข้อมูลสินค้าที่คล้ายกัน
+GET {{baseUrl}}/recommendations/similar/1
+
+### แนะนำสินค้าสำหรับลูกค้า
+GET {{baseUrl}}/recommendations/for-customer/customer@example.com
