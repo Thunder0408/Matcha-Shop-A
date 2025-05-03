@@ -1,181 +1,32 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html>
 <head>
     <meta charset="UTF-8">
-    <title>Favbit - Matcha Shop A</title>
+
+    <title>Matcha API Log</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; }
-        h1 { color: darkgreen; }
-        h2 { margin-top: 30px; }
-        form { margin-bottom: 20px; background: #f9f9f9; padding: 15px; border-radius: 8px; max-width: 600px; }
-        input, select, button { padding: 8px; margin-bottom: 10px; width: 100%; }
-        button { background-color: green; color: white; border: none; cursor: pointer; }
-        pre { background: #eee; padding: 10px; overflow-x: auto; border-radius: 5px; }
+        body {
+            font-family: sans-serif;
+            margin: 40px;
+            background-color: #f2f2f2;
+        }
+        .log-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
     </style>
 </head>
 <body>
-    <h1>Welcome to Matcha Shop</h1>
-
-    <h2>ดูเมนู</h2>
-    <button onclick="getAllProducts()">ดูเมนูทั้งหมด</button>
-    <button onclick="getDessertProducts()">ดูเมนูขนมหวาน</button>
-    <pre id="menuResult"></pre>
-
-    <h2>ค้นหาเมนู</h2>
-    <input type="text" id="searchTerm" placeholder="พิมพ์ชื่อเมนู เช่น Matcha" />
-    <button onclick="searchMenu()">ค้นหา</button>
-    <pre id="searchResult"></pre>
-
-    <h2>สร้างสินค้าใหม่</h2>
-    <form id="createProductForm">
-        <input name="name" placeholder="ชื่อสินค้า" required>
-        <input name="description" placeholder="รายละเอียด">
-        <input name="price" type="number" placeholder="ราคา" required>
-        <input name="stockQuantity" type="number" placeholder="จำนวนคงเหลือ">
-        <input name="category" placeholder="หมวดหมู่ เช่น ขนมหวาน">
-        <input name="popularityScore" type="number" placeholder="คะแนนความนิยม">
-        <button type="submit">สร้างสินค้า</button>
-    </form>
-
-    <h2>อัปเดตข้อมูลสินค้า</h2>
-    <form id="updateProductForm">
-        <input name="id" type="number" placeholder="ใส่ ID สินค้า" required>
-        <input name="name" placeholder="ชื่อสินค้าใหม่">
-        <input name="description" placeholder="รายละเอียด">
-        <input name="price" type="number" placeholder="ราคาใหม่">
-        <input name="stockQuantity" type="number" placeholder="จำนวนคงเหลือ">
-        <input name="category" placeholder="หมวดหมู่">
-        <input name="popularityScore" type="number" placeholder="ความนิยม">
-        <button type="submit">อัปเดตสินค้า</button>
-    </form>
-
-    <h2>สร้างคำสั่งซื้อ</h2>
-    <form id="createOrderForm">
-        <input name="customerName" placeholder="ชื่อลูกค้า" required>
-        <input name="customerEmail" placeholder="อีเมลลูกค้า" required>
-
-        <label>สินค้า 1</label>
-        <input name="productId1" type="number" placeholder="ID สินค้า" onchange="calculatePrice(1)">
-        <input name="quantity1" type="number" placeholder="จำนวน" onchange="calculatePrice(1)">
-        <input name="price1" type="number" placeholder="ราคารวม" readonly>
-
-        <label>สินค้า 2</label>
-        <input name="productId2" type="number" placeholder="ID สินค้า" onchange="calculatePrice(2)">
-        <input name="quantity2" type="number" placeholder="จำนวน" onchange="calculatePrice(2)">
-        <input name="price2" type="number" placeholder="ราคารวม" readonly>
-
-        <button type="submit">สร้างคำสั่งซื้อ</button>
-    </form>
-
-
-    <button onclick="getOrders()">ดูคำสั่งซื้อทั้งหมด</button>
-        <pre id="ordersResult"></pre>
-
-
-    <h2>📄 <a href="http://localhost:8081/log" target="_blank">ดูประวัติการเรียก API (log)</a></h2>
+    <div class="log-box">
+        <h2>Matcha API Log</h2>
+        <p>API ถูกเรียกแล้ว (Port 8081)</p>
+        <p>เวลา: <span id="time"></span></p>
+    </div>
 
     <script>
-        const apiBase = 'http://localhost:8081/api';
-
-        function getAllProducts() {
-            fetch(`${apiBase}/products`)
-                .then(res => res.json())
-                .then(data => document.getElementById('menuResult').innerText = JSON.stringify(data, null, 2));
-        }
-
-        function getDessertProducts() {
-            fetch(`${apiBase}/products/category/ขนมหวาน`)
-                .then(res => res.json())
-                .then(data => document.getElementById('menuResult').innerText = JSON.stringify(data, null, 2));
-        }
-
-        function searchMenu() {
-            const term = document.getElementById('searchTerm').value;
-            fetch(`${apiBase}/products/search?name=${term}`)
-                .then(res => res.json())
-                .then(data => document.getElementById('searchResult').innerText = JSON.stringify(data, null, 2));
-        }
-
-        document.getElementById('createProductForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const data = Object.fromEntries(new FormData(this).entries());
-            fetch(`${apiBase}/products`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            }).then(() => alert("✅ สร้างสินค้าเรียบร้อย"));
-        });
-
-        document.getElementById('updateProductForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const data = Object.fromEntries(new FormData(this).entries());
-            const id = data.id;
-            delete data.id;
-            fetch(`${apiBase}/products/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            }).then(() => alert("✅ อัปเดตสินค้าเรียบร้อย"));
-        });
-
-        document.getElementById('createOrderForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const data = Object.fromEntries(new FormData(this).entries());
-            const orderDetails = [];
-
-            if (data.productId1) {
-                orderDetails.push({
-                    product: { id: parseInt(data.productId1) },
-                    quantity: parseInt(data.quantity1),
-                    price: parseFloat(data.price1)
-                });
-            }
-            if (data.productId2) {
-                orderDetails.push({
-                    product: { id: parseInt(data.productId2) },
-                    quantity: parseInt(data.quantity2),
-                    price: parseFloat(data.price2)
-                });
-            }
-
-            const order = {
-                customerName: data.customerName,
-                customerEmail: data.customerEmail,
-                orderDetails
-            };
-
-            fetch(`${apiBase}/orders`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(order)
-            }).then(() => alert("✅ คำสั่งซื้อถูกส่งเรียบร้อย"));
-        });
-
-        function getOrders() {
-    fetch(`${apiBase}/orders`)
-        .then(res => res.json())
-        .then(data => document.getElementById('ordersResult').innerText = JSON.stringify(data, null, 2));
-}
-
-    function calculatePrice(index) {
-        const productId = document.querySelector(`input[name="productId${index}"]`).value;
-        const quantity = parseInt(document.querySelector(`input[name="quantity${index}"]`).value) || 0;
-        if (!productId) return;
-
-        fetch(`${apiBase}/products/${productId}`)
-            .then(res => {
-                if (!res.ok) throw new Error("ไม่พบสินค้า");
-                return res.json();
-        })
-            .then(product => {
-                const total = product.price * quantity;
-                document.querySelector(`input[name="price${index}"]`).value = total.toFixed(2);
-        })
-            .catch(err => {
-                document.querySelector(`input[name="price${index}"]`).value = "0.00";
-        });
-}
-
+        document.getElementById("time").textContent = new Date().toLocaleString();
     </script>
 </body>
 </html>
