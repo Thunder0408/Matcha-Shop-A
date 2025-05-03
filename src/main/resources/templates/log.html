@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>API Logs</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        pre { background: #f4f4f4; padding: 10px; white-space: pre-wrap; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>📄 ประวัติการเรียก API (8080 → 8081)</h1>
+    <pre th:each="log : ${logs}" th:text="${log}">log entry</pre>
+</body>
+</html>

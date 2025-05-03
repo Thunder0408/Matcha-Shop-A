@@ -1,13 +1,31 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html>
 <head>
     <meta charset="UTF-8">
-    <title>Favbit - Matcha Shop A</title>
+    <title>Matcha API Log</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 40px;
+            background-color: #f2f2f2;
+        }
+        .log-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
 </head>
 <body>
-    <h1>Welcome to Matcha Shop</h1>
-    <p>This is a test page.</p>
+    <div class="log-box">
+        <h2>Matcha API Log</h2>
+        <p>API ถูกเรียกแล้ว (Port 8081)</p>
+        <p>เวลา: <span id="time"></span></p>
+    </div>
 
-    <a href="/api/products">View Menu</a>
+    <script>
+        document.getElementById("time").textContent = new Date().toLocaleString();
+    </script>
 </body>
 </html>

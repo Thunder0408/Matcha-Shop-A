@@ -17,10 +17,10 @@ GET {{baseUrl}}/products
 GET {{baseUrl}}/products/4
 
 ### ค้นหาสินค้าตามหมวดหมู่ (แบบ 1)
-GET {{baseUrl}}/products/category/นม
+GET {{baseUrl}}/products/category/ขนมหวาน
 
 ### ค้นหาสินค้าตามชื่อ (แบบ 3)
-GET {{baseUrl}}/products/search?name=มัทฉะ
+GET {{baseUrl}}/products/search?name=Matcha
 
 ### ค้นหาสินค้าตามช่วงราคา (แบบ 3)
 GET {{baseUrl}}/products/price-range?minPrice=100&maxPrice=500
