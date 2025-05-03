@@ -4,7 +4,7 @@
 # สามารถใช้ Extension "REST Client" ใน VS Code เพื่อส่ง request
 ###############################################################################
 
-@baseUrl = http://localhost:8080/api
+@baseUrl = http://localhost:8081/api
 
 ###############################################################################
 # Product API
@@ -17,10 +17,10 @@ GET {{baseUrl}}/products
 GET {{baseUrl}}/products/4
 
 ### ค้นหาสินค้าตามหมวดหมู่ (แบบ 1)
-GET {{baseUrl}}/products/category/นม
+GET {{baseUrl}}/products/category/ขนมหวาน
 
 ### ค้นหาสินค้าตามชื่อ (แบบ 3)
-GET {{baseUrl}}/products/search?name=มัทฉะ
+GET {{baseUrl}}/products/search?name=Matcha
 
 ### ค้นหาสินค้าตามช่วงราคา (แบบ 3)
 GET {{baseUrl}}/products/price-range?minPrice=100&maxPrice=500
@@ -30,8 +30,8 @@ POST {{baseUrl}}/products
 Content-Type: application/json
 
 {
-  "name": "มัทฉะชาเขียวพรีเมียม",
-  "description": "มัทฉะชาเขียวพรีเมียมนำเข้าจากญี่ปุ่น",
+  "name": "New Matcha",
+  "description": "New!!!",
   "price": 450.00,
   "stockQuantity": 50,
   "category": "พรีเมียม",
@@ -43,10 +43,10 @@ PUT {{baseUrl}}/products/1
 Content-Type: application/json
 
 {
-  "name": "มัทฉะพรีเมียมเกรดอัพเดต",
-  "description": "มัทฉะคุณภาพสูงจากเกียวโต ประเทศญี่ปุ่น สดใหม่",
+  "name": "Ubdate Matcha",
+  "description": "Update",
   "price": 480.00,
-  "stockQuantity": 45,
+  "stockQuantity": 45, 
   "category": "พรีเมียม",
   "popularityScore": 100
 }
